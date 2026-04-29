@@ -9,32 +9,34 @@ export default function ActivityBar({ activeTab, onTabChange }) {
   ];
 
   return (
-    <div className="w-[48px] h-full flex flex-col items-center py-2 bg-[var(--surface-container-low)] border-r border-[var(--outline-variant)] select-none">
-      {tabs.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = activeTab === tab.id;
-        
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={`
-              w-full py-3 flex justify-center relative transition-colors
-              ${isActive ? 'text-[var(--on-surface)]' : 'text-[var(--on-surface)] opacity-40 hover:opacity-100'}
-            `}
-            title={tab.label}
-          >
-            {isActive && (
-              <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--primary)]" />
-            )}
-            <Icon size={22} strokeWidth={isActive ? 2 : 1.5} />
-          </button>
-        );
-      })}
+    <div className="w-[52px] h-full flex flex-col items-center py-4 bg-[var(--surface-container-low)] border-r border-[var(--outline-variant)] select-none">
+      <div className="flex-1 w-full flex flex-col items-center space-y-4">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          
+          return (
+            <button
+              key={tab.id}
+              onClick={() => onTabChange(tab.id)}
+              className={`
+                w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 group relative
+                ${isActive ? 'bg-[var(--primary)] text-white shadow-lg shadow-indigo-500/20' : 'text-[var(--on-surface-variant)] hover:bg-[var(--surface-container-high)] hover:text-[var(--on-surface)]'}
+              `}
+              title={tab.label}
+            >
+              <Icon size={20} strokeWidth={isActive ? 2.5 : 1.5} className="group-hover:scale-110 transition-transform" />
+              {isActive && (
+                <div className="absolute -left-[6px] w-[3px] h-5 bg-[var(--primary)] rounded-full" />
+              )}
+            </button>
+          );
+        })}
+      </div>
 
-      <div className="mt-auto pb-4">
-        <button className="p-2 text-[var(--on-surface)] opacity-40 hover:opacity-100 transition-opacity">
-          <Settings size={22} strokeWidth={1.5} />
+      <div className="mt-auto">
+        <button className="w-10 h-10 flex items-center justify-center rounded-xl text-[var(--on-surface-variant)] hover:bg-[var(--surface-container-high)] hover:text-[var(--on-surface)] transition-all">
+          <Settings size={20} strokeWidth={1.5} />
         </button>
       </div>
     </div>
