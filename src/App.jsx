@@ -154,78 +154,104 @@ function App() {
     }
   };
 
+  const desktopLayout = (
+    <CodeNovaDesktopLayout
+      showSidebar={showSidebar}
+      showAiPanel={showAiPanel}
+      showBottomPanel={showBottomPanel}
+      setShowSidebar={setShowSidebar}
+      setShowAiPanel={setShowAiPanel}
+      setShowBottomPanel={setShowBottomPanel}
+      activityBar={
+        <ActivityBar 
+          activeTab={activeSidebarTab} 
+          onTabChange={(tab) => {
+            if (tab === 'chat') {
+              // Toggle AI Panel if already active
+              if (activeSidebarTab === 'chat' && showAiPanel) {
+                setShowAiPanel(false);
+                // Optionally set back to previous tab or just leave it
+              } else {
+                setActiveSidebarTab('chat');
+                setShowAiPanel(true);
+              }
+            } else {
+              // Toggle Sidebar if already active
+              if (activeSidebarTab === tab && showSidebar) {
+                setShowSidebar(false);
+              } else {
+                setActiveSidebarTab(tab);
+                setShowSidebar(true);
+              }
+            }
+          }} 
+        />
+      }
+      sidebar={
+        activeSidebarTab === 'explorer' ? (
+          <ExplorerSidebar
+            activeFilePath={activeFilePath}
+            onSelectFile={handleSelectFile}
+            onRootPathChange={setRootPath}
+            onClose={() => setShowSidebar(false)}
+          />
+        ) : activeSidebarTab === 'search' ? (
+          <SearchSidebar 
+            rootPath={rootPath} 
+            onSelectFile={handleSelectFile} 
+            onClose={() => setShowSidebar(false)}
+          />
+        ) : activeSidebarTab === 'composer' ? (
+          <ComposerSidebar
+            rootPath={rootPath}
+            onApplyChanges={handleApplyComposerPlan}
+            onClose={() => setShowSidebar(false)}
+          />
+        ) : (
+          <div className="p-4 opacity-30 ui-label-sm text-center">Coming soon...</div>
+        )
+      }
+      editor={
+        <EditorPanel
+          activeFile={activeFile}
+          openFiles={openFiles}
+          content={content}
+          onTabClick={(path) => setActiveFilePath(path)}
+          onTabClose={handleCloseFile}
+          onEditorMount={(editor) => {
+            editorRef.current = editor;
+          }}
+          onChange={(next) => {
+            if (!activeFilePath) return;
+            setFilesContent((prev) => ({
+              ...prev,
+              [activeFilePath]: next,
+            }));
+          }}
+        />
+      }
+      ai={
+        <ChatAssistantPanel
+          content={content}
+          contextFileName={activeFile?.name || ''}
+          onClose={() => setShowAiPanel(false)}
+        />
+      }
+      bottomPanel={
+        <BottomPanel onClose={() => setShowBottomPanel(false)} />
+      }
+      statusBar={
+        <StatusBar
+          leftText="Nova Synth Engine"
+          rightText={activeFile?.name ? activeFile.name : 'No workspace'}
+        />
+      }
+    />
+  );
+
   return (
     <>
-      <CodeNovaDesktopLayout
-        showSidebar={showSidebar}
-        showAiPanel={showAiPanel}
-        showBottomPanel={showBottomPanel}
-        activityBar={
-          <ActivityBar 
-            activeTab={activeSidebarTab === 'chat' ? 'chat' : activeSidebarTab} 
-            onTabChange={(tab) => {
-              setActiveSidebarTab(tab);
-              setShowSidebar(tab !== 'chat'); // If chat is selected, we might want to toggle AI panel instead, but let's keep it simple
-              if (tab === 'chat') setShowAiPanel(true);
-            }} 
-          />
-        }
-        sidebar={
-          activeSidebarTab === 'explorer' ? (
-            <ExplorerSidebar
-              activeFilePath={activeFilePath}
-              onSelectFile={handleSelectFile}
-              onRootPathChange={setRootPath}
-            />
-          ) : activeSidebarTab === 'search' ? (
-            <SearchSidebar 
-              rootPath={rootPath} 
-              onSelectFile={handleSelectFile} 
-            />
-          ) : activeSidebarTab === 'composer' ? (
-            <ComposerSidebar
-              rootPath={rootPath}
-              onApplyChanges={handleApplyComposerPlan}
-            />
-          ) : (
-            <div className="p-4 opacity-30 ui-label-sm text-center">Coming soon...</div>
-          )
-        }
-        editor={
-          <EditorPanel
-            activeFile={activeFile}
-            openFiles={openFiles}
-            content={content}
-            onTabClick={(path) => setActiveFilePath(path)}
-            onTabClose={handleCloseFile}
-            onEditorMount={(editor) => {
-              editorRef.current = editor;
-            }}
-            onChange={(next) => {
-              if (!activeFilePath) return;
-              setFilesContent((prev) => ({
-                ...prev,
-                [activeFilePath]: next,
-              }));
-            }}
-          />
-        }
-        ai={
-          <ChatAssistantPanel
-            content={content}
-            contextFileName={activeFile?.name || ''}
-          />
-        }
-        bottomPanel={
-          <BottomPanel onClose={() => setShowBottomPanel(false)} />
-        }
-        statusBar={
-          <StatusBar
-            leftText="Nova Synth Engine"
-            rightText={activeFile?.name ? activeFile.name : 'No workspace'}
-          />
-        }
-      />
+      {desktopLayout}
 
       <QuickOpen
         key={`quickopen-${isQuickOpenOpen ? 'open' : 'closed'}`}

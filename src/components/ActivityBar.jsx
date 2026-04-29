@@ -1,44 +1,37 @@
-import { Files, Search, MessageSquare, Sparkles, Settings } from 'lucide-react';
+import { Files, Search, MessageSquare, GitBranch } from 'lucide-react';
 
 export default function ActivityBar({ activeTab, onTabChange }) {
   const tabs = [
     { id: 'explorer', icon: Files, label: 'Explorer' },
     { id: 'search', icon: Search, label: 'Search' },
-    { id: 'chat', icon: MessageSquare, label: 'AI Chat' },
-    { id: 'composer', icon: Sparkles, label: 'AI Composer' },
+    { id: 'git', icon: GitBranch, label: 'Source Control' },
+    { id: 'chat', icon: MessageSquare, label: 'AI Assistant' },
   ];
 
   return (
-    <div className="w-[52px] h-full flex flex-col items-center py-4 bg-[var(--surface-container-low)] border-r border-[var(--outline-variant)] select-none">
-      <div className="flex-1 w-full flex flex-col items-center space-y-4">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={`
-                w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 group relative
-                ${isActive ? 'bg-[var(--primary)] text-white shadow-lg shadow-indigo-500/20' : 'text-[var(--on-surface-variant)] hover:bg-[var(--surface-container-high)] hover:text-[var(--on-surface)]'}
-              `}
-              title={tab.label}
-            >
-              <Icon size={20} strokeWidth={isActive ? 2.5 : 1.5} className="group-hover:scale-110 transition-transform" />
-              {isActive && (
-                <div className="absolute -left-[6px] w-[3px] h-5 bg-[var(--primary)] rounded-full" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-auto">
-        <button className="w-10 h-10 flex items-center justify-center rounded-xl text-[var(--on-surface-variant)] hover:bg-[var(--surface-container-high)] hover:text-[var(--on-surface)] transition-all">
-          <Settings size={20} strokeWidth={1.5} />
-        </button>
-      </div>
+    <div className="flex flex-row items-center h-full no-drag">
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.id;
+        
+        return (
+          <div
+            key={tab.id}
+            onClick={() => onTabChange(tab.id)}
+            role="button"
+            className={`
+              h-full px-3 flex items-center justify-center transition-all relative group cursor-pointer
+              ${isActive ? 'text-[#fff] bg-[#2d2d2d]' : 'text-[#858585] hover:text-[#d4d4d4] hover:bg-[#2d2d2d]'}
+            `}
+            title={tab.label}
+          >
+            <Icon size={16} strokeWidth={isActive ? 2 : 1.5} className="flex-none" />
+            {isActive && (
+              <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#007acc]" />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

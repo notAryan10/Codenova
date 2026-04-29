@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Loader2 } from 'lucide-react';
+import { FileText, Loader2, ChevronRight } from 'lucide-react';
 
-export default function SearchSidebar({ rootPath, onSelectFile }) {
+export default function SearchSidebar({ rootPath, onSelectFile, onClose = () => {} }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -32,7 +32,16 @@ export default function SearchSidebar({ rootPath, onSelectFile }) {
   return (
     <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
       <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)]">
-        <div className="ui-label-sm uppercase tracking-wider opacity-70 mb-3">Search</div>
+        <div className="flex justify-between items-center mb-3">
+          <div className="ui-label-sm uppercase tracking-wider opacity-70">Search</div>
+          <button 
+            onClick={onClose}
+            className="p-1 hover:bg-black/20 rounded transition-colors text-[var(--on-surface)] opacity-50 hover:opacity-100"
+            title="Hide Sidebar"
+          >
+            <ChevronRight size={14} className="rotate-180" />
+          </button>
+        </div>
         
         <div className="relative focus-state p-1 rounded-sm bg-[var(--surface-container-high)]">
           <input

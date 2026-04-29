@@ -4,18 +4,19 @@ import {
   ChevronDown, 
   Folder, 
   File, 
-  Plus, 
   FolderOpen,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 
 function indentPx(level) {
-  return 8 + level * 12;
+  return 12 + level * 8;
 }
+
 export default function ExplorerSidebar({
   activeFilePath = null,
   onSelectFile = () => {},
   onRootPathChange = () => {},
+  onClose = () => {},
 }) {
   const [rootPath, setRootPath] = useState(null);
   const [rootName, setRootName] = useState('');
@@ -51,7 +52,6 @@ export default function ExplorerSidebar({
       setExpandedFolders(next);
       return;
     }
-
     const content = await window.electron.readDirectory(folderPath);
     setExpandedFolders({ ...expandedFolders, [folderPath]: content || [] });
   };
@@ -65,22 +65,6 @@ export default function ExplorerSidebar({
     );
   };
 
-  const createNewFile = async () => {
-    if (!rootPath || !window?.electron?.writeFile) return;
-    const fileName = window.prompt('Enter new file name:');
-    if (!fileName) return;
-
-    const filePath = `${rootPath}/${fileName}`;
-    try {
-      await window.electron.writeFile(filePath, '');
-      await refreshFiles();
-      // Optionally open it immediately
-      openFile(filePath, fileName);
-    } catch (error) {
-      alert(`Error creating file: ${error.message}`);
-    }
-  };
-
   const renderItem = (item, level = 0) => {
     const isExpanded = !!expandedFolders[item.path];
     const isActive = activeFilePath === item.path;
@@ -88,39 +72,31 @@ export default function ExplorerSidebar({
     return (
       <div key={item.path}>
         <div
-          className={`flex items-center py-[4px] cursor-pointer transition-colors duration-100 group relative ${
-            isActive ? 'bg-[var(--surface-container-high)]' : 'hover:bg-[var(--surface-container-high)]'
+          className={`flex items-center py-[2px] cursor-pointer group relative ${
+            isActive ? 'bg-[#37373d]' : 'hover:bg-[#2a2d2e]'
           }`}
           style={{ paddingLeft: indentPx(level) }}
           onClick={() => (item.isDirectory ? toggleFolder(item.path) : openFile(item.path, item.name))}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              item.isDirectory ? toggleFolder(item.path) : openFile(item.path, item.name);
-            }
-          }}
         >
           {isActive && (
-            <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--primary)]" />
+            <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#007acc]" />
           )}
 
-          <div className="w-4 h-4 mr-1.5 flex items-center justify-center shrink-0 opacity-70">
+          <div className="w-4 h-4 mr-1 flex items-center justify-center shrink-0 text-[#858585]">
             {item.isDirectory ? (
               isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />
             ) : null}
           </div>
 
-          <div className="mr-2 shrink-0">
+          <div className="mr-1.5 shrink-0">
             {item.isDirectory ? (
-              <Folder size={16} className="text-[#dcb67a] opacity-80" />
+              <Folder size={16} className={`${isExpanded ? 'text-[#e8a841]' : 'text-[#dcb67a]'} opacity-80`} />
             ) : (
               <File size={16} className="text-[#858585] opacity-80" />
             )}
           </div>
 
-          <span className="truncate select-none text-[13px] text-[var(--on-surface)] opacity-80 group-hover:opacity-100">
+          <span className={`truncate select-none text-[13px] ${isActive ? 'text-[#fff]' : 'text-[#cccccc]'}`}>
             {item.name}
           </span>
         </div>
@@ -135,56 +111,54 @@ export default function ExplorerSidebar({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
-      <div className="px-3 py-2 border-b border-[var(--outline-variant)] flex justify-between items-center bg-[var(--surface-container)]">
-        <div className="ui-label-sm uppercase tracking-wider opacity-70">{'Explorer'}</div>
+    <div className="flex flex-col h-full bg-[#252526] select-none text-[#d4d4d4] min-w-[170px]">
+      {/* Header */}
+      <div className="h-[35px] px-4 flex justify-between items-center bg-[#252526] shrink-0">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#969696]">Explorer</span>
         <div className="flex items-center space-x-1">
           {rootPath && (
-            <>
-              <button 
-                onClick={createNewFile}
-                className="p-1 hover:bg-[var(--surface-container-high)] rounded-sm transition-colors text-[var(--on-surface)] opacity-70 hover:opacity-100"
-                title="New File"
-              >
-                <Plus size={14} />
-              </button>
-              <button 
-                onClick={() => refreshFiles()}
-                className={`p-1 hover:bg-[var(--surface-container-high)] rounded-sm transition-colors text-[var(--on-surface)] opacity-70 hover:opacity-100 ${isRefreshing ? 'animate-spin' : ''}`}
-                title="Refresh"
-              >
-                <RefreshCw size={14} />
-              </button>
-            </>
+            <button 
+              onClick={() => refreshFiles()}
+              className={`p-1 hover:bg-[#333] rounded transition-colors text-[#858585] hover:text-[#d4d4d4] ${isRefreshing ? 'animate-spin' : ''}`}
+              title="Refresh Explorer"
+            >
+              <RefreshCw size={14} />
+            </button>
           )}
           <button 
             onClick={openFolder}
-            className="p-1 hover:bg-[var(--surface-container-high)] rounded-sm transition-colors text-[var(--on-surface)] opacity-70 hover:opacity-100"
+            className="p-1 hover:bg-[#333] rounded transition-colors text-[#858585] hover:text-[#d4d4d4]"
             title="Open Folder"
           >
             <FolderOpen size={14} />
           </button>
+          <button 
+            onClick={onClose}
+            className="p-1 hover:bg-[#333] rounded transition-colors text-[#858585] hover:text-[#d4d4d4]"
+            title="Hide Sidebar"
+          >
+            <ChevronRight size={14} className="rotate-180" />
+          </button>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
         {!rootPath ? (
-          <div className="p-6 flex flex-col items-center justify-center h-full text-center space-y-4">
-            <div className="opacity-20">
-              <FolderOpen size={48} />
+          <div className="p-8 flex flex-col items-center justify-center h-full text-center space-y-6">
+            <div className="opacity-10">
+              <FolderOpen size={64} />
             </div>
             <button
-              type="button"
               onClick={openFolder}
-              className="px-4 py-2 bg-[var(--primary)] text-black text-[12px] font-bold rounded-sm hover:brightness-110 transition-all active:scale-95"
+              className="px-4 py-2 bg-[#007acc] text-white text-[12px] font-medium rounded hover:brightness-110 transition-all active:scale-95"
             >
-              Open Project Folder
+              Open Folder
             </button>
-            <p className="ui-label-sm opacity-40">No workspace open</p>
+            <p className="text-[11px] text-[#666]">You have not yet opened a folder.</p>
           </div>
         ) : (
           <div className="py-2">
-            <div className="px-3 py-1 mb-2 text-[11px] font-bold uppercase opacity-40 tracking-widest truncate">
+            <div className="px-5 py-1 mb-1 text-[11px] font-bold uppercase text-[#969696] tracking-widest truncate">
               {rootName}
             </div>
             {files.map((file) => renderItem(file, 0))}

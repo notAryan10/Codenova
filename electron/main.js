@@ -13,14 +13,22 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
+    useContentSize: true, // 🔥 IMPORTANT for correct sizing
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
     },
-    backgroundColor: '#0d0d0d',
-    titleBarStyle: 'hiddenInset',
-    frame: false, // For a more modern "Cursor" look
+    backgroundColor: '#0a0a0b',
+    titleBarStyle: 'hidden', // Changed from hiddenInset to prevent offsets
+    titleBarOverlay: false,
+    frame: false,
+  });
+
+  // Force correct zoom behavior
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.setZoomFactor(1);
+    mainWindow.webContents.setVisualZoomLevelLimits(1, 1);
   });
 
   if (process.env.NODE_ENV === 'development') {
