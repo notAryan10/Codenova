@@ -5,7 +5,7 @@
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
+    "dev": "concurrently \"vite\" \"wait-on tcp:5173 tcp:5174 && electron .\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -6,10 +6,10 @@ import ChatAssistantPanel from './components/ChatAssistantPanel';
 import StatusBar from './components/StatusBar';
 import QuickOpen from './components/QuickOpen';
 import ActivityBar from './components/ActivityBar';
-import SearchSidebar from './ui/SearchSidebar';
+import SearchSidebar from './components/SearchSidebar';
 import BottomPanel from './components/BottomPanel';
 import AiInlineEdit from './components/AiInlineEdit';
-import ComposerSidebar from './ui/ComposerSidebar';
+import ComposerSidebar from './components/ComposerSidebar';
 import { inlineEdit } from './services/ollama';
 
 function App() {
