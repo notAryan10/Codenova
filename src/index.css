@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Design Tokens: Nova Synth - Premium Dark */
+  --primary: #4f46e5; /* Indigo-600 */
+  --primary-hover: #6366f1;
+  --accent: #06b6d4; /* Cyan-500 */
+  
+  --surface: #0a0a0b; /* Near black */
+  --surface-container-low: #121214;
+  --surface-container: #1a1a1e;
+  --surface-container-high: #242429;
+  
+  --outline-variant: rgba(255, 255, 255, 0.08);
+  --on-surface: #f1f1f1;
+  --on-surface-variant: #a1a1aa;
+  
+  /* Layout Tokens */
+  --sidebar-width: 260px;
+  --ai-panel-width: 320px;
+  --status-bar-height: 22px;
+  --tab-bar-height: 36px;
+  
+  /* Spacing */
+  --unit: 4px;
+  --gutter: 8px;
+  --panel-padding: 12px;
+
+  /* Effects */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --glass: rgba(255, 255, 255, 0.03);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface);
+  color: #d4d4d4;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  height: 100vh;
+}
+
+#root {
+  height: 100vh;
+}
+
+/* Typography Classes */
+.ui-label-sm {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.editor-code {
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.chat-bubble {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Interaction States */
+.hover-state:hover {
+  background-color: var(--surface-container-high);
+}
+
+.focus-state:focus-within {
+  outline: 1px solid rgba(0, 122, 204, 0.3);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--outline-variant);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
