@@ -109,3 +109,18 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* VERY IMPORTANT */
+[data-panel-group] {
+  height: 100%;
+  width: 100%;
+}
+
+[data-panel] {
+  overflow: hidden;
+}
+
+/* FIX DRAGGING */
+[data-panel-resize-handle] {
+  z-index: 100;
+}

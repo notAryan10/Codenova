@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electron', {
   // Folder & File Ops
-  openDirectory: () => ipcRenderer.invoke('open-directory'),
+  openFolder: () => ipcRenderer.invoke('open-folder'),
   readDirectory: (path) => ipcRenderer.invoke('read-directory', path),
   listAllFiles: (rootPath) => ipcRenderer.invoke('list-all-files', rootPath),
   searchInFiles: (rootPath, query) => ipcRenderer.invoke('search-in-files', rootPath, query),

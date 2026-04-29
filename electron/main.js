@@ -6,38 +6,51 @@ import fs from 'fs/promises';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
 
-let mainWindow;
+// --- CONFIGURATION ---
+const IS_DEV = process.env.NODE_ENV === 'development' || !app.isPackaged;
+const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
 
-function createWindow() {
+let mainWindow = null;
+
+async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
-    useContentSize: true, // 🔥 IMPORTANT for correct sizing
+    minWidth: 1000,
+    minHeight: 600,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: false, // Required for some IPC features
     },
-    backgroundColor: '#0a0a0b',
-    titleBarStyle: 'hidden', // Changed from hiddenInset to prevent offsets
-    titleBarOverlay: false,
-    frame: false,
+    backgroundColor: '#1e1e1e', // Match app background
+    frame: true, // Temporarily set to true for debugging as suggested
+    titleBarStyle: 'default', // Temporarily set to default for debugging
+    show: false, // Don't show until ready-to-show
   });
 
-  // Force correct zoom behavior
-  mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow.webContents.setZoomFactor(1);
-    mainWindow.webContents.setVisualZoomLevelLimits(1, 1);
-  });
-
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.loadURL(VITE_DEV_SERVER_URL);
-    mainWindow.webContents.openDevTools();
+  if (IS_DEV) {
+    console.log(`Connecting to Vite at: ${VITE_DEV_SERVER_URL || 'http://localhost:5173'}`);
+    try {
+      await mainWindow.loadURL(VITE_DEV_SERVER_URL || 'http://localhost:5173');
+      mainWindow.webContents.openDevTools();
+    } catch (err) {
+      console.error('Failed to load Vite dev server:', err);
+    }
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+    mainWindow.focus();
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
 }
 
 app.whenReady().then(createWindow);
@@ -52,8 +65,8 @@ app.on('activate', () => {
 
 // --- IPC HANDLERS ---
 
-// Step 1: Folder Selection
-ipcMain.handle('open-directory', async () => {
+ipcMain.handle('open-folder', async () => {
+  if (!mainWindow) return null;
   const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory', 'createDirectory'],
     title: 'Select Project Folder',
@@ -63,7 +76,6 @@ ipcMain.handle('open-directory', async () => {
   return filePaths[0];
 });
 
-// Step 2: Recursive File Reading (Shallow)
 ipcMain.handle('read-directory', async (event, dirPath) => {
   try {
     const entries = await fs.readdir(dirPath, { withFileTypes: true });
@@ -81,7 +93,6 @@ ipcMain.handle('read-directory', async (event, dirPath) => {
   }
 });
 
-// Step 3: Recursive File Search (For Quick Open)
 ipcMain.handle('list-all-files', async (event, rootPath) => {
   const allFiles = [];
   const walk = async (dir) => {
@@ -109,7 +120,6 @@ ipcMain.handle('list-all-files', async (event, rootPath) => {
   }
 });
 
-// Step 4: Global Text Search
 ipcMain.handle('search-in-files', async (event, rootPath, query) => {
   if (!query) return [];
   const results = [];
@@ -176,9 +186,15 @@ ipcMain.handle('write-file', async (event, filePath, content) => {
 });
 
 // App Control
-ipcMain.on('close-window', () => mainWindow.close());
-ipcMain.on('minimize-window', () => mainWindow.minimize());
+ipcMain.on('close-window', () => {
+  if (mainWindow) mainWindow.close();
+});
+ipcMain.on('minimize-window', () => {
+  if (mainWindow) mainWindow.minimize();
+});
 ipcMain.on('maximize-window', () => {
-  if (mainWindow.isMaximized()) mainWindow.unmaximize();
-  else mainWindow.maximize();
+  if (mainWindow) {
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
+  }
 });

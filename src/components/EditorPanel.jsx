@@ -98,12 +98,14 @@ export default function EditorPanel({
              </div>
              
              <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[11px] text-[#858585]">
-                <div className="text-right">Open File</div>
+                <div className="text-right">Quick Open</div>
                 <div className="text-left font-mono">Cmd + P</div>
                 <div className="text-right">Toggle Sidebar</div>
                 <div className="text-left font-mono">Cmd + B</div>
                 <div className="text-right">AI Assistant</div>
-                <div className="text-left font-mono">Cmd + L</div>
+                <div className="text-left font-mono">Cmd + Shift + I</div>
+                <div className="text-right">Global Search</div>
+                <div className="text-left font-mono">Cmd + Shift + F</div>
              </div>
           </div>
         ) : (

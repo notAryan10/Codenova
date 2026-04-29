@@ -190,6 +190,7 @@ function App() {
       sidebar={
         activeSidebarTab === 'explorer' ? (
           <ExplorerSidebar
+            rootPath={rootPath}
             activeFilePath={activeFilePath}
             onSelectFile={handleSelectFile}
             onRootPathChange={setRootPath}

@@ -31,7 +31,7 @@ export default function SearchSidebar({ rootPath, onSelectFile, onClose = () => 
 
   return (
     <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
-      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)]">
+      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)] z-40 relative">
         <div className="flex justify-between items-center mb-3">
           <div className="ui-label-sm uppercase tracking-wider opacity-70">Search</div>
           <button 

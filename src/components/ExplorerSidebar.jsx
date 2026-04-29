@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   ChevronRight, 
   ChevronDown, 
@@ -13,16 +13,17 @@ function indentPx(level) {
 }
 
 export default function ExplorerSidebar({
+  rootPath = null,
   activeFilePath = null,
   onSelectFile = () => {},
   onRootPathChange = () => {},
   onClose = () => {},
 }) {
-  const [rootPath, setRootPath] = useState(null);
-  const [rootName, setRootName] = useState('');
   const [files, setFiles] = useState([]);
   const [expandedFolders, setExpandedFolders] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const rootName = rootPath ? String(rootPath).split(/[/\\]/).pop() : '';
 
   const refreshFiles = async (path = rootPath) => {
     if (!path || !window?.electron?.readDirectory) return;
@@ -35,12 +36,15 @@ export default function ExplorerSidebar({
     }
   };
 
+  // Sync files when rootPath changes
+  useEffect(() => {
+    if (rootPath) refreshFiles(rootPath);
+  }, [rootPath]);
+
   const openFolder = async () => {
-    if (!window?.electron?.openDirectory) return;
-    const path = await window.electron.openDirectory();
+    if (!window?.electron?.openFolder) return;
+    const path = await window.electron.openFolder();
     if (!path) return;
-    setRootPath(path);
-    setRootName(String(path).split(/[/\\]/).pop());
     onRootPathChange(path);
     refreshFiles(path);
   };
@@ -111,9 +115,9 @@ export default function ExplorerSidebar({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#252526] select-none text-[#d4d4d4] min-w-[170px]">
+    <div className="flex flex-col h-full bg-[#252526] select-none text-[#d4d4d4] min-w-[170px] relative z-20">
       {/* Header */}
-      <div className="h-[35px] px-4 flex justify-between items-center bg-[#252526] shrink-0">
+      <div className="h-[35px] px-4 flex justify-between items-center bg-[#252526] shrink-0 z-40 relative">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#969696]">Explorer</span>
         <div className="flex items-center space-x-1">
           {rootPath && (
@@ -142,7 +146,7 @@ export default function ExplorerSidebar({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar relative z-20">
         {!rootPath ? (
           <div className="p-8 flex flex-col items-center justify-center h-full text-center space-y-6">
             <div className="opacity-10">

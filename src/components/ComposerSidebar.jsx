@@ -38,7 +38,7 @@ export default function ComposerSidebar({ rootPath, onApplyChanges, onClose = ()
 
   return (
     <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
-      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)]">
+      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)] z-40 relative">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2">
             <Sparkles size={16} className="text-[var(--primary)]" />
