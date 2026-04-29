@@ -16,15 +16,25 @@ export const generateResponse = async (prompt, model = 'llama3') => {
   }
 };
 
-export const chatWithContext = async (userQuery, fileContent, fileName, model = 'llama3') => {
+export const chatWithContext = async (userQuery, context = {}, model = 'llama3') => {
+  const { currentFile, code, selection, openFiles } = context;
+  const filesList = openFiles && openFiles.length ? openFiles.join('\n') : 'No other files open';
+
   const contextPrompt = `
-Code:
-${fileContent || 'No file open'}
+Current File: ${currentFile || 'None'}
+Open Files:
+${filesList}
+
+Selection:
+${selection || 'No active selection'}
+
+File Content:
+${code || 'No file open'}
 
 Question:
 ${userQuery}
 
-You are CodeNova, an expert AI developer assistant. Help the user with their code in the context of the provided file (${fileName || 'Untitled'}).
+You are CodeNova, an expert AI developer assistant. Help the user with their code in the context of the provided workspace.
 `;
 
   return await generateResponse(contextPrompt, model);

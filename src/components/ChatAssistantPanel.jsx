@@ -1,12 +1,35 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { chatWithContext } from "../services/ollama";
 import { Send, Trash2, ChevronRight } from "lucide-react";
 
-export default function ChatAssistantPanel({ content, contextFileName, onClose = () => {} }) {
+export default function ChatAssistantPanel({ content, context = {}, contextFileName, onClose = () => {} }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef(null);
+
+  const currentFileName = context.currentFile || contextFileName || 'Untitled';
+  const lastAssistant = useMemo(
+    () => messages.slice().reverse().find((msg) => msg.role === 'assistant'),
+    [messages]
+  );
+
+  const normalizeCode = (text) => {
+    // Robustly extract code from markdown blocks
+    const match = text.match(/```[\s\S]*?```/);
+    if (!match) return text.trim();
+    return match[0].replace(/```[a-z]*\n?/, '').replace(/```$/, '').trim();
+  };
+
+  const dispatchApplyAiCode = (mode) => {
+    if (!lastAssistant) return;
+    const code = normalizeCode(lastAssistant.text);
+    window.dispatchEvent(
+      new CustomEvent('apply-ai-code', {
+        detail: { code, mode },
+      })
+    );
+  };
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -25,7 +48,7 @@ export default function ChatAssistantPanel({ content, contextFileName, onClose =
     setIsLoading(true);
 
     try {
-      const response = await chatWithContext(userMsg, content, contextFileName || 'Untitled');
+      const response = await chatWithContext(userMsg, context);
       setMessages((prev) => [...prev, { role: "assistant", text: response }]);
     } catch {
       setMessages((prev) => [
@@ -60,6 +83,12 @@ export default function ChatAssistantPanel({ content, contextFileName, onClose =
             <ChevronRight size={14} />
           </button>
         </div>
+      </div>
+
+      <div className="px-4 py-2 bg-[#252526] border-b border-[#333] text-[10px] text-[#858585] space-y-1">
+        <div>File: {currentFileName}</div>
+        <div>Selection: {context.selection ? context.selection.substring(0, 80) : 'None'}</div>
+        <div>Open Files: {context.openFiles?.length ?? 0}</div>
       </div>
 
       {/* Messages Area */}
@@ -97,6 +126,33 @@ export default function ChatAssistantPanel({ content, contextFileName, onClose =
             <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
             <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
             <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce"></div>
+          </div>
+        )}
+
+        {lastAssistant && (
+          <div className="px-4 py-3 bg-[#252526] border-t border-[#333] space-y-2">
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#6f6f6f]">Apply Changes</div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => dispatchApplyAiCode('replace-selection')}
+                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#007acc] text-white hover:bg-[#1785d6] transition"
+              >
+                Replace Selection
+              </button>
+              <button
+                onClick={() => dispatchApplyAiCode('insert')}
+                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#2d2d2d] text-[#d4d4d4] hover:bg-[#3a3d41] transition"
+              >
+                Insert at Cursor
+              </button>
+              <button
+                onClick={() => dispatchApplyAiCode('replace-file')}
+                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#333] text-[#f44336] hover:bg-[#444] transition border border-[#f44336]/30"
+                title="Dangerous: Replaces everything in the file"
+              >
+                Replace Entire File ⚠️
+              </button>
+            </div>
           </div>
         )}
       </div>

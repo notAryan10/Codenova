@@ -52,9 +52,9 @@ export default function CodeNovaDesktopLayout({
               <>
                 <Panel 
                   id="sidebar"
-                  defaultSize="20%" 
-                  minSize="15%" 
-                  maxSize="45%"
+                  defaultSize="15%" 
+                  minSize="10%" 
+                  maxSize="35%"
                   collapsible={true}
                   className="bg-[#252526]"
                 >
@@ -114,7 +114,7 @@ export default function CodeNovaDesktopLayout({
                   id="ai"
                   defaultSize="25%" 
                   minSize="15%" 
-                  maxSize="45%"
+                  maxSize="35%"
                   collapsible={true}
                   className="bg-[#252526]"
                 >

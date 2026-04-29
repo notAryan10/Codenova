@@ -28,7 +28,9 @@ function App() {
   // AI Inline Edit State
   const [isAiInlineOpen, setIsAiInlineOpen] = useState(false);
   const [aiSelectionText, setAiSelectionText] = useState('');
+  const [selectedText, setSelectedText] = useState('');
   const editorRef = useRef(null);
+  const selectionDisposableRef = useRef(null);
 
   const activeFile = openFiles.find(f => f.path === activeFilePath) || null;
   const content = activeFile ? (filesContent[activeFile.path] ?? '') : '';
@@ -89,6 +91,63 @@ function App() {
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
+
+  const updateSelectedText = () => {
+    if (!editorRef.current) {
+      setSelectedText('');
+      return;
+    }
+    const selection = editorRef.current.getSelection();
+    const text = editorRef.current.getModel().getValueInRange(selection);
+    setSelectedText(text);
+  };
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) {
+      setSelectedText('');
+      return;
+    }
+
+    selectionDisposableRef.current?.dispose();
+    selectionDisposableRef.current = editor.onDidChangeCursorSelection(updateSelectedText);
+    updateSelectedText();
+
+    return () => {
+      selectionDisposableRef.current?.dispose();
+      selectionDisposableRef.current = null;
+    };
+  }, [activeFilePath]);
+
+  useEffect(() => {
+    const handler = (e) => {
+      const { code, mode } = e.detail || {};
+      if (!editorRef.current || !activeFilePath || typeof code !== 'string') return;
+
+      const editor = editorRef.current;
+      
+      if (mode === 'replace-file') {
+        editor.setValue(code);
+      } else {
+        const selection = editor.getSelection();
+        // executeEdits handles both replacing selection and inserting at cursor
+        editor.executeEdits('ai-apply', [{ 
+          range: selection, 
+          text: code, 
+          forceMoveMarkers: true 
+        }]);
+      }
+
+      editor.pushUndoStop();
+      editor.focus();
+
+      const nextValue = editor.getValue();
+      setFilesContent(prev => ({ ...prev, [activeFilePath]: nextValue }));
+    };
+
+    window.addEventListener('apply-ai-code', handler);
+    return () => window.removeEventListener('apply-ai-code', handler);
+  }, [activeFilePath]);
 
   const handleApplyAiEdit = async (instruction) => {
     if (!editorRef.current || !activeFile) return;
@@ -152,6 +211,13 @@ function App() {
     if (activeFilePath === path) {
       setActiveFilePath(newOpenFiles.length > 0 ? newOpenFiles[newOpenFiles.length - 1].path : null);
     }
+  };
+
+  const aiContext = {
+    currentFile: activeFile?.name || null,
+    code: content,
+    selection: selectedText,
+    openFiles: openFiles.map((file) => file.name),
   };
 
   const desktopLayout = (
@@ -221,6 +287,7 @@ function App() {
           onTabClose={handleCloseFile}
           onEditorMount={(editor) => {
             editorRef.current = editor;
+            updateSelectedText();
           }}
           onChange={(next) => {
             if (!activeFilePath) return;
@@ -234,6 +301,7 @@ function App() {
       ai={
         <ChatAssistantPanel
           content={content}
+          context={aiContext}
           contextFileName={activeFile?.name || ''}
           onClose={() => setShowAiPanel(false)}
         />
