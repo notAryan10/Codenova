@@ -29,7 +29,7 @@ export default function AiInlineEdit({ isOpen, onClose, onApply, selectionText }
 
   return (
     <div className="fixed inset-x-0 top-[15%] z-[150] flex justify-center pointer-events-none">
-      <div className="w-[600px] bg-[var(--surface-raised)] border border-[var(--primary)] rounded-2xl shadow-2xl overflow-hidden pointer-events-auto animate-fade-in ring-1 ring-[var(--primary-glow)]">
+      <div className="w-[600px] bg-[var(--surface-raised)] border border-[var(--primary)] rounded-2xl shadow-2xl overflow-hidden pointer-events-auto animate-scale-in ring-1 ring-[var(--primary-glow)]">
         <div className="px-5 py-4 flex flex-col">
           <div className="flex items-center space-x-2 mb-3">
             <Sparkles size={16} className="text-[var(--primary)] animate-pulse" />

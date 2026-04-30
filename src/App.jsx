@@ -10,6 +10,7 @@ import SearchSidebar from './components/SearchSidebar';
 import BottomPanel from './components/BottomPanel';
 import AiInlineEdit from './components/AiInlineEdit';
 import ComposerSidebar from './components/ComposerSidebar';
+import GitSidebar from './components/GitSidebar';
 import { inlineEdit, smartInsert } from './services/ollama';
 
 function App() {
@@ -264,7 +265,6 @@ function App() {
               // Toggle AI Panel if already active
               if (activeSidebarTab === 'chat' && showAiPanel) {
                 setShowAiPanel(false);
-                // Optionally set back to previous tab or just leave it
               } else {
                 setActiveSidebarTab('chat');
                 setShowAiPanel(true);
@@ -302,8 +302,18 @@ function App() {
             onApplyChanges={handleApplyComposerPlan}
             onClose={() => setShowSidebar(false)}
           />
+        ) : activeSidebarTab === 'git' ? (
+          <GitSidebar
+            rootPath={rootPath}
+            onClose={() => setShowSidebar(false)}
+          />
         ) : (
-          <div className="p-4 opacity-30 ui-label-sm text-center">Coming soon...</div>
+          <div className="flex flex-col items-center justify-center h-full p-8 opacity-40 space-y-4 animate-fade-in">
+             <div className="w-12 h-12 rounded-2xl bg-[var(--surface-raised)] border border-[var(--border)] flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
+             </div>
+             <div className="text-[10px] font-bold uppercase tracking-[0.2em]">Coming Soon</div>
+          </div>
         )
       }
       editor={

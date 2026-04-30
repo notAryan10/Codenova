@@ -74,7 +74,7 @@ export default function ExplorerSidebar({
     const isActive = activeFilePath === item.path;
 
     return (
-      <div key={item.path}>
+      <div key={item.path} className="opacity-0 animate-fade-in">
         <div
           className={`flex items-center py-1.5 cursor-pointer group relative transition-colors ${
             isActive ? 'bg-[var(--surface-raised)]' : 'hover:bg-[var(--surface-secondary)]'

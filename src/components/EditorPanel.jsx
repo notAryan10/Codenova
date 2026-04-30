@@ -55,7 +55,7 @@ export default function EditorPanel({
                 key={file.path}
                 onClick={() => onTabClick(file.path)}
                 className={`
-                  h-full flex items-center px-4 min-w-[120px] max-w-[200px] cursor-pointer select-none transition-all group relative border-r border-[var(--border)]
+                  h-full flex items-center px-4 min-w-[120px] max-w-[200px] cursor-pointer select-none transition-all group relative border-r border-[var(--border)] opacity-0 animate-scale-in
                   ${isActive ? 'bg-[var(--surface)] text-[var(--text-main)]' : 'bg-[var(--background)] text-[var(--text-dim)] hover:bg-[var(--surface-secondary)]'}
                 `}
               >

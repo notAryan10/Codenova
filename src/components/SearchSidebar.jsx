@@ -80,7 +80,8 @@ export default function SearchSidebar({ rootPath, onSelectFile, onClose = () => 
             {results.map((res, i) => (
               <div
                 key={`${res.path}-${res.line}-${i}`}
-                className="px-4 py-3 hover:bg-[var(--surface-raised)] cursor-pointer transition-colors group relative border-y border-transparent hover:border-[var(--border)]"
+                className="px-4 py-3 hover:bg-[var(--surface-raised)] cursor-pointer transition-colors group relative border-y border-transparent hover:border-[var(--border)] opacity-0 animate-fade-in"
+                style={{ animationDelay: `${Math.min(i * 0.03, 0.3)}s` }}
                 onClick={() => onSelectFile(res)}
               >
                 <div className="flex items-center space-x-2 mb-2">

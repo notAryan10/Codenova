@@ -40,7 +40,7 @@ export default function ActivityBar({ activeTab, onTabChange }) {
         />
         
         {isActive && (
-          <div className="absolute left-0 top-3 bottom-3 w-[3px] bg-[var(--primary)] rounded-r-full shadow-[0_0_8px_var(--primary)]" />
+          <div className="absolute left-0 top-3 bottom-3 w-[3px] bg-[var(--primary)] rounded-r-full shadow-[0_0_8px_var(--primary)] animate-fade-in" />
         )}
       </div>
     );

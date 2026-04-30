@@ -142,7 +142,7 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`flex flex-col animate-fade-in ${m.role === "user" ? "items-end" : "items-start"}`}
+            className={`flex flex-col opacity-0 animate-slide-in-up ${m.role === "user" ? "items-end" : "items-start"}`}
           >
             <div
               className={`text-[13px] leading-relaxed w-full min-w-0 break-words ${

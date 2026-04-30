@@ -68,7 +68,7 @@ export default function QuickOpen({ isOpen, onClose, rootPath, onSelectFile }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 backdrop-blur-sm">
       <div 
-        className="w-[600px] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden animate-fade-in ring-1 ring-white/5"
+        className="w-[600px] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden animate-scale-in ring-1 ring-white/5"
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center px-5 py-4 bg-[var(--surface-secondary)]/50 backdrop-blur-md">
