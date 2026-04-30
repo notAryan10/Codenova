@@ -21,14 +21,39 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
     return match[0].replace(/```[a-z]*\n?/, '').replace(/```$/, '').trim();
   };
 
-  const dispatchApplyAiCode = (mode) => {
-    if (!lastAssistant) return;
-    const code = normalizeCode(lastAssistant.text);
+  const parseAIResponse = (text) => {
+    const parts = text.split(/```/);
+    return parts.map((part, index) => {
+      if (index % 2 === 1) {
+        // code block
+        const lines = part.split('\n');
+        const firstLine = lines[0].trim();
+        const content = lines.slice(1).join('\n').trim();
+        return {
+          type: 'code',
+          language: firstLine || 'code',
+          content: content
+        };
+      }
+      return {
+        type: 'text',
+        content: part
+      };
+    });
+  };
+
+  const applyCode = (code, mode = 'replace-selection') => {
     window.dispatchEvent(
       new CustomEvent('apply-ai-code', {
         detail: { code, mode },
       })
     );
+  };
+
+  const dispatchApplyAiCode = (mode) => {
+    if (!lastAssistant) return;
+    const code = normalizeCode(lastAssistant.text);
+    applyCode(code, mode);
   };
 
   useEffect(() => {
@@ -63,38 +88,40 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
   const clearChat = () => setMessages([]);
 
   return (
-    <div className="flex flex-col h-full bg-[#252526] text-[#d4d4d4]">
+    <div className="flex flex-col h-full min-h-0 bg-[#252526] text-[#d4d4d4]">
       {/* Professional IDE Header */}
-      <div className="h-[35px] px-4 border-b border-[#333] flex justify-between items-center bg-[#252526] shrink-0">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#969696]">AI Assistant</span>
-        <div className="flex items-center space-x-1">
-          <button 
-            onClick={clearChat}
-            className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
-            title="Clear Chat"
-          >
-            <Trash2 size={14} />
-          </button>
-          <button 
-            onClick={onClose}
-            className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
-            title="Hide AI Assistant"
-          >
-            <ChevronRight size={14} />
-          </button>
+      <div className="shrink-0">
+        <div className="h-[35px] px-4 border-b border-[#333] flex justify-between items-center bg-[#252526]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#969696]">AI Assistant</span>
+          <div className="flex items-center space-x-1">
+            <button 
+              onClick={clearChat}
+              className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
+              title="Clear Chat"
+            >
+              <Trash2 size={14} />
+            </button>
+            <button 
+              onClick={onClose}
+              className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
+              title="Hide AI Assistant"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="px-4 py-2 bg-[#252526] border-b border-[#333] text-[10px] text-[#858585] space-y-1">
-        <div>File: {currentFileName}</div>
-        <div>Selection: {context.selection ? context.selection.substring(0, 80) : 'None'}</div>
-        <div>Open Files: {context.openFiles?.length ?? 0}</div>
+        <div className="px-4 py-2 bg-[#252526] border-b border-[#333] text-[10px] text-[#858585] space-y-1">
+          <div>File: {currentFileName}</div>
+          <div>Selection: {context.selection ? context.selection.substring(0, 80) : 'None'}</div>
+          <div>Open Files: {context.openFiles?.length ?? 0}</div>
+        </div>
       </div>
 
       {/* Messages Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar bg-[#1e1e1e]"
+        className="flex-1 overflow-y-auto overflow-x-clip min-h-0 max-w-full p-4 space-y-4 no-scrollbar bg-[#1e1e1e]"
       >
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center opacity-30 text-center px-6">
@@ -110,13 +137,42 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
             className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
           >
             <div
-              className={`text-[13px] p-3 rounded-md leading-relaxed ${
+              className={`text-[13px] p-3 rounded-md leading-relaxed w-full min-w-0 break-words overflow-hidden ${
                 m.role === "user"
-                  ? "bg-[#2d2d2d] border border-[#444] text-[#d4d4d4] max-w-[85%]"
-                  : "bg-transparent text-[#d4d4d4] w-full border-l-2 border-[#007acc] pl-4"
+                  ? "bg-[#2d2d2d] border border-[#444] text-[#d4d4d4] ml-auto max-w-[85%] whitespace-pre-wrap"
+                  : "bg-transparent text-[#d4d4d4] border-l-2 border-[#007acc] pl-4"
               }`}
             >
-              <div className="whitespace-pre-wrap">{m.text}</div>
+              {m.role === "user" ? (
+                <div className="whitespace-pre-wrap">{m.text}</div>
+              ) : (
+                <div className="space-y-4 min-w-0 overflow-hidden w-full">
+                  {parseAIResponse(m.text).map((block, bi) => (
+                    block.type === 'code' ? (
+                      <div key={bi} className="bg-[#1e1e1e] border border-[#333] rounded-md overflow-hidden min-w-0 my-3">
+                        <div className="flex items-center justify-between px-3 py-1.5 text-[10px] bg-[#2d2d2d] border-b border-[#333] font-mono uppercase tracking-wider text-[#969696]">
+                          <span>{block.language}</span>
+                          <button
+                            onClick={() => applyCode(block.content)}
+                            className="text-[#007acc] hover:text-[#1785d6] font-bold transition-colors"
+                          >
+                            Apply to Selection
+                          </button>
+                        </div>
+                        <pre className="p-3 text-[12px] font-mono overflow-x-auto bg-[#1e1e1e] text-[#d4d4d4]">
+                          <code>{block.content}</code>
+                        </pre>
+                      </div>
+                    ) : (
+                      block.content.trim() && (
+                        <div key={bi} className="whitespace-pre-wrap break-words overflow-wrap-anywhere opacity-90 leading-relaxed">
+                          {block.content}
+                        </div>
+                      )
+                    )
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -128,37 +184,38 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
             <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce"></div>
           </div>
         )}
-
-        {lastAssistant && (
-          <div className="px-4 py-3 bg-[#252526] border-t border-[#333] space-y-2">
-            <div className="text-[10px] uppercase tracking-[0.3em] text-[#6f6f6f]">Apply Changes</div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => dispatchApplyAiCode('replace-selection')}
-                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#007acc] text-white hover:bg-[#1785d6] transition"
-              >
-                Replace Selection
-              </button>
-              <button
-                onClick={() => dispatchApplyAiCode('insert')}
-                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#2d2d2d] text-[#d4d4d4] hover:bg-[#3a3d41] transition"
-              >
-                Insert at Cursor
-              </button>
-              <button
-                onClick={() => dispatchApplyAiCode('replace-file')}
-                className="rounded px-3 py-1 text-[11px] font-semibold bg-[#333] text-[#f44336] hover:bg-[#444] transition border border-[#f44336]/30"
-                title="Dangerous: Replaces everything in the file"
-              >
-                Replace Entire File ⚠️
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
+      {/* Fixed Footer for Apply Buttons */}
+      {lastAssistant && (
+        <div className="shrink-0 px-4 py-3 bg-[#252526] border-t border-[#333] space-y-2">
+          <div className="text-[10px] uppercase tracking-[0.3em] text-[#6f6f6f]">Apply Changes</div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => dispatchApplyAiCode('replace-selection')}
+              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#007acc] text-white hover:bg-[#1785d6] transition"
+            >
+              Replace Selection
+            </button>
+            <button
+              onClick={() => dispatchApplyAiCode('insert')}
+              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#2d2d2d] text-[#d4d4d4] hover:bg-[#3a3d41] transition"
+            >
+              Insert at Cursor
+            </button>
+            <button
+              onClick={() => dispatchApplyAiCode('replace-file')}
+              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#333] text-[#f44336] hover:bg-[#444] transition border border-[#f44336]/30"
+              title="Dangerous: Replaces everything in the file"
+            >
+              Replace Entire File ⚠️
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Input Area (Cursor Style) */}
-      <div className="p-4 border-t border-[#333] bg-[#252526]">
+      <div className="shrink-0 p-4 border-t border-[#333] bg-[#252526]">
         <div className="relative border border-[#444] rounded bg-[#1e1e1e] focus-within:border-[#007acc] transition-colors overflow-hidden">
           <textarea
             className="w-full bg-transparent px-3 py-2 text-[13px] outline-none text-[#d4d4d4] resize-none placeholder:text-[#666] min-h-[80px]"

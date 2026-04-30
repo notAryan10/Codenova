@@ -42,7 +42,7 @@ export default function EditorPanel({
   }, [activeFile, content]);
 
   return (
-    <div className="flex flex-col h-full flex-1 min-w-0 bg-[#1e1e1e]">
+    <div className="flex flex-col h-full flex-1 min-h-0 min-w-0 bg-[#1e1e1e]">
       {/* 32px Tabs Bar */}
       <div className="h-[32px] bg-[#252526] flex items-center shrink-0 overflow-x-auto no-scrollbar border-b border-[#1e1e1e]">
         <div className="flex h-full">
@@ -89,7 +89,7 @@ export default function EditorPanel({
       )}
 
       {/* Editor Area */}
-      <div className="flex-1 min-h-0 min-w-0 bg-[#1e1e1e]">
+      <div className="flex-1 min-h-0 overflow-hidden bg-[#1e1e1e]">
         {!activeFile ? (
           <div className="h-full flex flex-col items-center justify-center space-y-6">
              <div className="flex flex-col items-center opacity-10">
@@ -109,7 +109,7 @@ export default function EditorPanel({
              </div>
           </div>
         ) : (
-          <div className="h-full">
+          <div className="h-full overflow-hidden">
             <CodeEditor 
               file={activeFile} 
               content={content} 

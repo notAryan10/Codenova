@@ -1,9 +1,3 @@
-import {
-  Panel,
-  Group,
-  Separator
-} from 'react-resizable-panels';
-
 export default function CodeNovaDesktopLayout({
   activityBar,
   sidebar,
@@ -16,7 +10,7 @@ export default function CodeNovaDesktopLayout({
   showBottomPanel = false,
 }) {
   return (
-    <div className="h-full w-full flex flex-col bg-[#1e1e1e] text-[#d4d4d4] overflow-hidden font-sans select-none">
+    <div className="h-full w-full flex flex-col min-h-0 bg-[#1e1e1e] text-[#d4d4d4] overflow-hidden font-sans select-none">
       
       {/* 1. Title Bar (Custom Draggable Region) */}
       <div className="drag-region h-[32px] w-full flex items-center px-3 bg-[#1e1e1e] border-b border-[#333] shrink-0 z-50">
@@ -36,96 +30,38 @@ export default function CodeNovaDesktopLayout({
       </div>
 
       {/* 2. Main Workspace (Flex Row) */}
-      <div className="flex-1 min-h-0 min-w-0 flex flex-row no-drag">
+      <div className="flex-1 min-h-0 min-w-0 flex flex-row no-drag overflow-hidden">
         {/* Activity Bar */}
         {activityBar}
 
-        {/* Resizable Panels System */}
-        <div className="flex-1 min-w-0 h-full bg-[#1e1e1e]">
-          <Group 
-            id="main-layout" 
-            orientation="horizontal" 
-            className="h-full w-full"
-          >
-            {/* Resizable Sidebar */}
-            {showSidebar && (
-              <>
-                <Panel 
-                  id="sidebar"
-                  defaultSize="15%" 
-                  minSize="10%" 
-                  maxSize="35%"
-                  collapsible={true}
-                  className="bg-[#252526]"
-                >
-                  <div className="h-full flex flex-col border-r border-[#333]">
-                    {sidebar}
-                  </div>
-                </Panel>
-                <Separator 
-                  id="sidebar-resizer"
-                  className="w-[2px] hover:w-[4px] bg-transparent hover:bg-[#007acc] transition-all duration-150 cursor-col-resize z-30" 
-                />
-              </>
-            )}
+        {/* Sidebar */}
+        {showSidebar && (
+          <div className="w-[220px] shrink-0 flex flex-col min-h-0 border-r border-[#333] bg-[#252526]">
+            {sidebar}
+          </div>
+        )}
 
-            {/* Flexible Editor Area */}
-            <Panel id="editor-container" defaultSize={showAiPanel ? "60%" : "85%"} minSize="30%">
-              <Group 
-                id="editor-layout" 
-                orientation="vertical" 
-                className="h-full w-full"
-              >
-                <Panel id="editor" defaultSize={showBottomPanel ? "70%" : "100%"} minSize="20%">
-                  <main className="h-full flex flex-col bg-[#1e1e1e]">
-                    {editor}
-                  </main>
-                </Panel>
-                
-                {showBottomPanel && (
-                  <>
-                    <Separator 
-                      id="bottom-panel-resizer"
-                      className="h-[2px] hover:h-[4px] bg-transparent hover:bg-[#007acc] transition-all duration-150 cursor-row-resize z-30" 
-                    />
-                    <Panel 
-                      id="bottom-panel" 
-                      defaultSize="30%" 
-                      minSize="15%"
-                      collapsible={true}
-                    >
-                      <div className="h-full flex flex-col bg-[#1e1e1e] border-t border-[#333] shadow-inner">
-                        {bottomPanel}
-                      </div>
-                    </Panel>
-                  </>
-                )}
-              </Group>
-            </Panel>
+        {/* Center: Editor + Bottom Panel */}
+        <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-[#1e1e1e]">
+          {/* Editor Area */}
+          <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            {editor}
+          </main>
 
-            {/* AI Assistant Sidebar */}
-            {showAiPanel && (
-              <>
-                <Separator 
-                  id="ai-panel-resizer"
-                  className="w-[2px] hover:w-[4px] bg-transparent hover:bg-[#007acc] transition-all duration-150 cursor-col-resize z-30" 
-                />
-                <Panel 
-                  id="ai"
-                  defaultSize="25%" 
-                  minSize="15%" 
-                  maxSize="35%"
-                  collapsible={true}
-                  className="bg-[#252526]"
-                >
-                  <div className="h-full flex flex-col border-l border-[#333]">
-                    {ai}
-                  </div>
-                </Panel>
-              </>
-            )}
-          </Group>
+          {/* Bottom Panel */}
+          {showBottomPanel && (
+            <div className="h-[200px] shrink-0 flex flex-col min-h-0 bg-[#1e1e1e] border-t border-[#333] shadow-inner">
+              {bottomPanel}
+            </div>
+          )}
         </div>
+
+        {/* AI Assistant Sidebar */}
+        {showAiPanel && (
+          <div className="w-[300px] shrink-0 flex flex-col min-h-0 border-l border-[#333] bg-[#252526]">
+            {ai}
+          </div>
+        )}
       </div>
 
       {/* 3. Status Bar (Fixed 24px) */}
