@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Loader2, ChevronRight } from 'lucide-react';
+import { FileText, Loader2, ChevronRight, Search } from 'lucide-react';
 
 export default function SearchSidebar({ rootPath, onSelectFile, onClose = () => {} }) {
   const [query, setQuery] = useState('');
@@ -30,64 +30,72 @@ export default function SearchSidebar({ rootPath, onSelectFile, onClose = () => 
   }, [query, performSearch]);
 
   return (
-    <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
-      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)] z-40 relative">
-        <div className="flex justify-between items-center mb-3">
-          <div className="ui-label-sm uppercase tracking-wider opacity-70">Search</div>
-          <button 
-            onClick={onClose}
-            className="p-1 hover:bg-black/20 rounded transition-colors text-[var(--on-surface)] opacity-50 hover:opacity-100"
-            title="Hide Sidebar"
-          >
-            <ChevronRight size={14} className="rotate-180" />
-          </button>
+    <div className="flex flex-col h-full bg-[var(--surface)] select-none">
+      <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)] z-40 relative">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center space-x-2">
+            <Search size={14} className="text-[var(--primary)]" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-dim)]">Search</span>
+          </div>
+          <div className="flex items-center space-x-2.5">
+            <button 
+              onClick={onClose}
+              className="p-1.5 hover:bg-[var(--surface-raised)] rounded transition-colors text-[var(--text-dim)] hover:text-[var(--text-main)]"
+              title="Hide Sidebar"
+            >
+              <ChevronRight size={16} className="rotate-180" />
+            </button>
+          </div>
         </div>
         
-        <div className="relative focus-state p-1 rounded-sm bg-[var(--surface-container-high)]">
+        <div className="relative group p-1 rounded-lg bg-[var(--background)] focus-within:ring-1 focus-within:ring-[var(--primary-glow)] transition-all">
           <input
-            className="w-full bg-transparent px-2 py-1 text-sm outline-none text-[var(--on-surface)] placeholder:opacity-40"
+            className="w-full bg-transparent px-3 py-1.5 text-[13px] outline-none text-[var(--text-main)] placeholder:text-[var(--text-dim)] font-medium"
             placeholder="Search in project..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
           />
           {isSearching && (
-            <div className="absolute right-2 top-1.5">
-              <Loader2 size={14} className="animate-spin opacity-50" />
+            <div className="absolute right-3 top-2">
+              <Loader2 size={16} className="animate-spin text-[var(--primary)]" />
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2">
+      <div className="flex-1 overflow-y-auto py-2 no-scrollbar">
         {results.length === 0 ? (
-          <div className="p-8 text-center opacity-30 ui-label-sm">
-            {query.length < 2 ? 'Type at least 2 characters to search' : 'No results found'}
+          <div className="p-12 text-center opacity-40 animate-fade-in flex flex-col items-center justify-center space-y-4">
+            <Search size={32} className="text-[var(--text-dim)]" />
+            <div className="text-[11px] font-medium max-w-[120px]">
+              {query.length < 2 ? 'Type at least 2 chars to scan' : 'No matches found'}
+            </div>
           </div>
         ) : (
           <div className="space-y-1">
-            <div className="px-3 pb-2 ui-label-sm opacity-50 uppercase text-[9px]">
-              {results.length} results found
+            <div className="px-5 pb-2 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-dim)]">
+              {results.length} Matches Found
             </div>
             {results.map((res, i) => (
               <div
                 key={`${res.path}-${res.line}-${i}`}
-                className="px-3 py-2 hover:bg-[var(--surface-container-high)] cursor-pointer transition-colors group"
+                className="px-4 py-3 hover:bg-[var(--surface-raised)] cursor-pointer transition-colors group relative border-y border-transparent hover:border-[var(--border)]"
                 onClick={() => onSelectFile(res)}
               >
-                <div className="flex items-center space-x-2 mb-1">
-                  <FileText size={14} className="opacity-50 text-[var(--primary)]" />
-                  <span className="text-[12px] font-medium truncate text-[var(--on-surface)]">
+                <div className="flex items-center space-x-2 mb-2">
+                  <FileText size={14} className="text-[var(--primary)] opacity-80" />
+                  <span className="text-[13px] font-bold truncate text-[var(--text-main)]">
                     {res.name}
                   </span>
-                  <span className="text-[10px] opacity-30">
-                    line {res.line}
+                  <span className="text-[10px] font-mono text-[var(--text-dim)]">
+                    L{res.line}
                   </span>
                 </div>
-                <div className="text-[11px] opacity-60 truncate pl-5 font-mono bg-black/20 py-0.5 rounded">
+                <div className="text-[11px] font-mono opacity-60 truncate pl-4 border-l border-[var(--primary)] py-1 bg-[var(--background)]/50 rounded-r-md">
                    {res.content}
                 </div>
-                <div className="text-[9px] opacity-30 pl-5 truncate mt-1">
+                <div className="text-[9px] font-medium text-[var(--text-dim)] pl-4 truncate mt-2 opacity-50 uppercase tracking-tighter">
                   {res.relativeDir || '.'}
                 </div>
               </div>

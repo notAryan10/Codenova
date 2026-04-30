@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Trash2, Maximize2 } from 'lucide-react';
+import { X, Trash2, Maximize2, Terminal } from 'lucide-react';
 
 export default function BottomPanel({ onClose }) {
   const [activeTab, setActiveTab] = useState('terminal');
   const [history, setHistory] = useState([
-    { type: 'info', text: 'Welcome to CodeNova Terminal' },
-    { type: 'info', text: 'Type "help" for a list of available mock commands.' },
-    { type: 'prompt', text: '~/project $' }
+    { type: 'info', text: 'Welcome to CodeNova Terminal v1.0.4' },
+    { type: 'info', text: 'Ready for evolution.' },
+    { type: 'prompt', text: 'nova@synth:~/project $' }
   ]);
   const [input, setInput] = useState('');
   const scrollRef = useRef(null);
@@ -30,53 +30,53 @@ export default function BottomPanel({ onClose }) {
     } else if (command === 'date') {
       newHistory.push({ type: 'output', text: new Date().toString() });
     } else if (command === 'whoami') {
-      newHistory.push({ type: 'output', text: 'codenova-user' });
+      newHistory.push({ type: 'output', text: 'nova-commander' });
     } else if (command === 'clear') {
-      setHistory([{ type: 'prompt', text: '~/project $' }]);
+      setHistory([{ type: 'prompt', text: 'nova@synth:~/project $' }]);
       return;
     } else if (command !== '') {
       newHistory.push({ type: 'error', text: `Command not found: ${cmd}` });
     }
 
-    newHistory.push({ type: 'prompt', text: '~/project $' });
+    newHistory.push({ type: 'prompt', text: 'nova@synth:~/project $' });
     setHistory(newHistory);
   };
 
   return (
-    <div className="flex flex-col h-full border-t border-[var(--outline-variant)] bg-[var(--surface-container-low)]">
+    <div className="flex flex-col h-full border-t border-[var(--border)] bg-[var(--background)]">
       {/* Tabs */}
-      <div className="flex items-center px-4 bg-[var(--surface-container)] border-b border-[var(--outline-variant)] shrink-0">
-        <div className="flex h-[32px]">
+      <div className="flex items-center px-4 bg-[var(--surface)] border-b border-[var(--border)] shrink-0 h-[36px]">
+        <div className="flex h-full">
           {['terminal', 'output', 'problems'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`
-                px-4 flex items-center h-full ui-label-sm uppercase tracking-wider transition-colors relative
-                ${activeTab === tab ? 'text-[var(--on-surface)]' : 'text-[var(--on-surface)] opacity-40 hover:opacity-100'}
+                px-4 flex items-center h-full text-[10px] font-bold uppercase tracking-[0.2em] transition-all relative
+                ${activeTab === tab ? 'text-[var(--text-main)] bg-[var(--background)]' : 'text-[var(--text-dim)] hover:text-[var(--text-main)]'}
               `}
             >
               {tab}
               {activeTab === tab && (
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary)]" />
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--primary)] shadow-[0_0_8px_var(--primary-glow)]" />
               )}
             </button>
           ))}
         </div>
 
-        <div className="ml-auto flex items-center space-x-2">
-          <button className="p-1 opacity-40 hover:opacity-100 transition-opacity" title="Clear">
+        <div className="ml-auto flex items-center space-x-2.5">
+          <button className="p-1.5 text-[var(--text-dim)] hover:text-[var(--text-main)] transition-colors rounded hover:bg-[var(--surface-raised)]" title="Clear">
             <Trash2 size={14} />
           </button>
-          <button className="p-1 opacity-40 hover:opacity-100 transition-opacity" title="Maximize">
+          <button className="p-1.5 text-[var(--text-dim)] hover:text-[var(--text-main)] transition-colors rounded hover:bg-[var(--surface-raised)]" title="Maximize">
             <Maximize2 size={14} />
           </button>
           <button 
             onClick={onClose}
-            className="p-1 opacity-40 hover:opacity-100 transition-opacity" 
+            className="p-1.5 text-[var(--text-dim)] hover:text-[var(--text-main)] transition-colors rounded hover:bg-[var(--surface-raised)]" 
             title="Close Panel"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         </div>
       </div>
@@ -86,19 +86,19 @@ export default function BottomPanel({ onClose }) {
         {activeTab === 'terminal' ? (
           <div 
             ref={scrollRef}
-            className="h-full p-4 font-mono text-[13px] overflow-y-auto bg-black/20 custom-scrollbar"
+            className="h-full p-4 font-mono text-[13px] overflow-y-auto bg-[var(--background)] no-scrollbar"
             onClick={() => document.getElementById('terminal-input')?.focus()}
           >
             {history.map((line, i) => (
-              <div key={i} className={`mb-1 ${line.type === 'error' ? 'text-red-400' : line.type === 'info' ? 'text-blue-400' : ''}`}>
+              <div key={i} className={`mb-1.5 ${line.type === 'error' ? 'text-rose-400' : line.type === 'info' ? 'text-indigo-400' : 'text-[var(--text-main)]'}`}>
                 {line.text}
               </div>
             ))}
-            <div className="flex items-center">
+            <div className="flex items-center animate-fade-in">
               <input
                 id="terminal-input"
                 autoFocus
-                className="bg-transparent border-none outline-none flex-1 text-[var(--on-surface)]"
+                className="bg-transparent border-none outline-none flex-1 text-[var(--text-main)] font-mono"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -111,8 +111,11 @@ export default function BottomPanel({ onClose }) {
             </div>
           </div>
         ) : (
-          <div className="h-full flex items-center justify-center opacity-20 ui-label-sm">
-            {activeTab.toUpperCase()} CONTENT LOGS
+          <div className="h-full flex flex-col items-center justify-center opacity-30 space-y-4 animate-fade-in">
+             <Terminal size={32} />
+             <div className="text-[11px] font-bold uppercase tracking-[0.3em]">
+               {activeTab} content log empty
+             </div>
           </div>
         )}
       </div>

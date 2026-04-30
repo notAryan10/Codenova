@@ -35,6 +35,12 @@ Question:
 ${userQuery}
 
 You are CodeNova, an expert AI developer assistant. Help the user with their code in the context of the provided workspace.
+
+IMPORTANT RULES FOR CODE BLOCKS:
+- When showing code examples, ALWAYS show the complete, runnable code
+- NEVER use placeholder comments like "// ... other code ...", "// existing code", "// rest of code", etc.
+- If the full code is too long, show only the specific function/block being discussed, but make it complete and self-contained
+- Never truncate code with ellipsis or placeholder comments
 `;
 
   return await generateResponse(contextPrompt, model);
@@ -96,4 +102,28 @@ Rules:
     console.error('Failed to parse Composer plan:', response);
     throw new Error('AI returned an invalid plan format. Please try again.', { cause: error });
   }
+};
+
+export const smartInsert = async (snippet, fullContent, fileName, model = 'llama3') => {
+  // Step 1: Ask AI only for the line number to insert at
+  const prompt = `You are a code assistant. Given a file and a snippet, reply with ONLY a single integer: the line number (1-indexed) after which the snippet should be inserted for maximum logical correctness (e.g. after imports, before exports, inside correct scope).
+
+FILE:
+${fullContent}
+
+SNIPPET:
+${snippet}
+
+Reply with ONLY a number. No explanation, no markdown, just the integer.`;
+
+  const response = await generateResponse(prompt, model);
+  
+  // Step 2: Parse the line number
+  const lineMatch = response.trim().match(/\d+/);
+  const lines = fullContent.split('\n');
+  let insertAfterLine = lineMatch ? Math.min(parseInt(lineMatch[0], 10), lines.length) : lines.length;
+  
+  // Step 3: Do the actual insertion in JavaScript (no AI hallucination risk)
+  lines.splice(insertAfterLine, 0, snippet);
+  return lines.join('\n');
 };

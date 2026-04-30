@@ -3,31 +3,43 @@
 @tailwind utilities;
 
 :root {
-  /* IDE Colors (Cursor / VS Code inspired) */
-  --background: #1e1e1e;
-  --surface: #252526;
-  --surface-secondary: #2d2d2d;
-  --border: #333333;
-  --primary: #007acc;
-  --text-main: #d4d4d4;
-  --text-muted: #969696;
-  --active-tab-bg: #1e1e1e;
-  --inactive-tab-bg: #2d2d2d;
-  --selection-bg: rgba(0, 122, 204, 0.3);
+  /* IDE Colors (Modernized Nova Theme) */
+  --background: #0d0d0d;
+  --surface: #141414;
+  --surface-secondary: #1a1a1a;
+  --surface-raised: #222222;
+  --border: #1a1a1a;
+  --border-subtle: #141414;
+  --primary: #6366f1; /* Indigo-500 */
+  --primary-hover: #818cf8;
+  --primary-glow: rgba(99, 102, 241, 0.15);
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --active-tab-bg: #141414;
+  --inactive-tab-bg: #0d0d0d;
+  --selection-bg: rgba(99, 102, 241, 0.25);
   
   /* Sizing */
-  --title-bar-height: 32px;
+  --title-bar-height: 36px;
   --status-bar-height: 24px;
-  --activity-bar-width: 48px;
-  --tab-bar-height: 32px;
+  --activity-bar-width: 52px;
+  --tab-bar-height: 36px;
   
   /* Effects */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --glass-bg: rgba(20, 20, 20, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.05);
 }
 
-* {
-  box-sizing: border-box;
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
 }
 
 html, body, #root {
@@ -41,10 +53,12 @@ html, body, #root {
 body {
   background-color: var(--background);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   user-select: none;
   position: fixed;
   inset: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .drag-region {
@@ -66,30 +80,39 @@ body {
 }
 
 [data-panel-resize-handle] {
-  transition: background 0.15s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  z-index: 100;
 }
 
 [data-panel-resize-handle]:hover {
   background: var(--primary) !important;
+  box-shadow: 0 0 8px var(--primary-glow);
 }
 
 /* Typography Classes */
+.ui-label-xs {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .ui-label-sm {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
 }
 
 .editor-code {
-  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
-  font-size: 13px;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 13.5px;
   line-height: 1.6;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -97,30 +120,43 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* VERY IMPORTANT */
-[data-panel-group] {
-  height: 100%;
-  width: 100%;
+/* Glassmorphism utility */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
 }
 
-[data-panel] {
-  overflow: hidden;
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* FIX DRAGGING */
-[data-panel-resize-handle] {
-  z-index: 100;
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

@@ -10,7 +10,7 @@ import SearchSidebar from './components/SearchSidebar';
 import BottomPanel from './components/BottomPanel';
 import AiInlineEdit from './components/AiInlineEdit';
 import ComposerSidebar from './components/ComposerSidebar';
-import { inlineEdit } from './services/ollama';
+import { inlineEdit, smartInsert } from './services/ollama';
 
 function App() {
   const [openFiles, setOpenFiles] = useState([]);
@@ -27,9 +27,11 @@ function App() {
 
   // AI Inline Edit State
   const [isAiInlineOpen, setIsAiInlineOpen] = useState(false);
+  const [isSmartInserting, setIsSmartInserting] = useState(false);
   const [aiSelectionText, setAiSelectionText] = useState('');
   const [selectedText, setSelectedText] = useState('');
   const editorRef = useRef(null);
+  const lastSelectionRef = useRef(null);
   const selectionDisposableRef = useRef(null);
 
   const activeFile = openFiles.find(f => f.path === activeFilePath) || null;
@@ -110,7 +112,10 @@ function App() {
     }
 
     selectionDisposableRef.current?.dispose();
-    selectionDisposableRef.current = editor.onDidChangeCursorSelection(updateSelectedText);
+    selectionDisposableRef.current = editor.onDidChangeCursorSelection((e) => {
+      lastSelectionRef.current = e.selection;
+      updateSelectedText();
+    });
     updateSelectedText();
 
     return () => {
@@ -120,17 +125,40 @@ function App() {
   }, [activeFilePath]);
 
   useEffect(() => {
-    const handler = (e) => {
+    const handler = async (e) => {
       const { code, mode } = e.detail || {};
       if (!editorRef.current || !activeFilePath || typeof code !== 'string') return;
 
       const editor = editorRef.current;
       
+      if (mode === 'insert') {
+        const fullContent = editor.getValue();
+        const activeFile = openFiles.find(f => f.path === activeFilePath);
+        setIsSmartInserting(true);
+        try {
+          const result = await smartInsert(code, fullContent, activeFile?.name);
+          
+          // Clean up markdown if AI returned it
+          const cleanResult = result.replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
+          
+          editor.setValue(cleanResult);
+          editor.pushUndoStop();
+          editor.focus();
+          setFilesContent(prev => ({ ...prev, [activeFilePath]: cleanResult }));
+        } catch (error) {
+          console.error('Smart Insert Error:', error);
+          alert('Smart insert failed. Make sure Ollama is running.');
+        } finally {
+          setIsSmartInserting(false);
+        }
+        return;
+      }
+
       if (mode === 'replace-file') {
         editor.setValue(code);
       } else {
-        const selection = editor.getSelection();
-        // executeEdits handles both replacing selection and inserting at cursor
+        const selection = lastSelectionRef.current || editor.getSelection();
+        // executeEdits handles both replacing selection and inserting at cursor (legacy fallback)
         editor.executeEdits('ai-apply', [{ 
           range: selection, 
           text: code, 
@@ -147,7 +175,7 @@ function App() {
 
     window.addEventListener('apply-ai-code', handler);
     return () => window.removeEventListener('apply-ai-code', handler);
-  }, [activeFilePath]);
+  }, [activeFilePath, openFiles]);
 
   const handleApplyAiEdit = async (instruction) => {
     if (!editorRef.current || !activeFile) return;
@@ -304,6 +332,7 @@ function App() {
           context={aiContext}
           contextFileName={activeFile?.name || ''}
           onClose={() => setShowAiPanel(false)}
+          isSmartInserting={isSmartInserting}
         />
       }
       bottomPanel={

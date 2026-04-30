@@ -35,13 +35,13 @@ const CodeEditor = ({ file, content, onChange, onMount }) => {
       inherit: true,
       rules: [],
       colors: {
-        'editor.background': '#1e1e1e',
-        'editor.lineHighlightBackground': '#2d2d2d',
-        'editorLineNumber.foreground': '#333333',
-        'editorLineNumber.activeForeground': '#d4d4d4',
-        'editorCursor.foreground': '#007acc',
-        'editor.selectionBackground': '#264f78',
-        'editor.inactiveSelectionBackground': '#3a3d41',
+        'editor.background': '#0d0d0d',
+        'editor.lineHighlightBackground': '#141414',
+        'editorLineNumber.foreground': '#222222',
+        'editorLineNumber.activeForeground': '#6366f1',
+        'editorCursor.foreground': '#6366f1',
+        'editor.selectionBackground': '#6366f144',
+        'editor.inactiveSelectionBackground': '#6366f122',
       }
     });
     monaco.editor.setTheme('codenova-dark');
@@ -50,7 +50,7 @@ const CodeEditor = ({ file, content, onChange, onMount }) => {
   };
 
   return (
-    <div className="h-full w-full overflow-hidden bg-[var(--surface)]">
+    <div className="h-full w-full overflow-hidden bg-[var(--background)]">
       <Editor
         height="100%"
         language={getLanguage(file?.name)}
@@ -58,8 +58,8 @@ const CodeEditor = ({ file, content, onChange, onMount }) => {
         onChange={onChange}
         onMount={handleEditorDidMount}
         options={{
-          fontSize: 13,
-          fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
+          fontSize: 13.5,
+          fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace",
           fontLigatures: true,
           minimap: { enabled: false },
           scrollBeyondLastLine: false,

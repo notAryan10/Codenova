@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Loader2, Check, AlertCircle, FileCode, ChevronRight } from 'lucide-react';
+import { Sparkles, Loader2, Check, AlertCircle, FileCode, ChevronRight, Box } from 'lucide-react';
 import { composerPlan } from '../services/ollama';
 
 export default function ComposerSidebar({ rootPath, onApplyChanges, onClose = () => {} }) {
@@ -16,10 +16,7 @@ export default function ComposerSidebar({ rootPath, onApplyChanges, onClose = ()
     setPlan(null);
 
     try {
-      // 1. Get all files for context
       const allFiles = await window.electron.listAllFiles(rootPath);
-      
-      // 2. Ask AI for a plan
       const proposedPlan = await composerPlan(instruction, allFiles, rootPath);
       setPlan(proposedPlan);
     } catch (err) {
@@ -37,95 +34,105 @@ export default function ComposerSidebar({ rootPath, onApplyChanges, onClose = ()
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--surface-container-low)] select-none">
-      <div className="px-3 py-2 border-b border-[var(--outline-variant)] bg-[var(--surface-container)] z-40 relative">
-        <div className="flex items-center justify-between mb-3">
+    <div className="flex flex-col h-full bg-[var(--surface)] select-none">
+      <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)] z-40 relative">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
-            <Sparkles size={16} className="text-[var(--primary)]" />
-            <div className="ui-label-sm uppercase tracking-wider opacity-70">Composer</div>
+            <Box size={14} className="text-[var(--primary)]" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-dim)]">Composer</span>
           </div>
-          <button 
-            onClick={onClose}
-            className="p-1 hover:bg-black/20 rounded transition-colors text-[var(--on-surface)] opacity-50 hover:opacity-100"
-            title="Hide Sidebar"
-          >
-            <ChevronRight size={14} className="rotate-180" />
-          </button>
+          <div className="flex items-center space-x-2.5">
+            <button 
+              onClick={onClose}
+              className="p-1.5 hover:bg-[var(--surface-raised)] rounded transition-colors text-[var(--text-dim)] hover:text-[var(--text-main)]"
+              title="Hide Sidebar"
+            >
+              <ChevronRight size={16} className="rotate-180" />
+            </button>
+          </div>
         </div>
         
-        <div className="relative focus-state p-1 rounded-sm bg-[var(--surface-container-high)]">
+        <div className="relative group p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] focus-within:border-[var(--primary)] focus-within:ring-1 focus-within:ring-[var(--primary-glow)] transition-all">
           <textarea
-            className="w-full bg-transparent px-2 py-2 text-sm outline-none text-[var(--on-surface)] placeholder:opacity-40 min-h-[120px] resize-none"
-            placeholder="Tell CodeNova what to build or refactor across the project..."
+            className="w-full bg-transparent px-3 py-3 text-[13px] outline-none text-[var(--text-main)] placeholder:text-[var(--text-dim)] min-h-[140px] resize-none font-medium leading-relaxed"
+            placeholder="Describe your architectural goal..."
             value={instruction}
             onChange={(e) => setInstruction(e.target.value)}
             disabled={isPlanning}
           />
-          <div className="flex justify-end p-1">
+          <div className="flex justify-end p-2 border-t border-[var(--border)] bg-[var(--surface-secondary)]/30">
              <button
               onClick={handlePlan}
               disabled={isPlanning || !instruction.trim()}
-              className="px-3 py-1 bg-[var(--primary)] text-black text-[11px] font-bold rounded-sm disabled:opacity-20 hover:brightness-110"
+              className="px-4 py-1.5 bg-[var(--primary)] text-white text-[11px] font-bold rounded-lg disabled:opacity-20 hover:bg-[var(--primary-hover)] transition-all shadow-lg shadow-[var(--primary-glow)]"
              >
-               {isPlanning ? 'Planning...' : 'Generate Plan'}
+               {isPlanning ? 'Planning...' : 'Scan Project'}
              </button>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-4 no-scrollbar">
         {isPlanning && (
-          <div className="flex flex-col items-center justify-center py-12 space-y-4 opacity-50">
-            <Loader2 size={24} className="animate-spin text-[var(--primary)]" />
-            <div className="ui-label-sm text-center">
-              Analyzing project structure...<br/>Generating multi-file plan.
+          <div className="flex flex-col items-center justify-center py-12 space-y-6 opacity-50 animate-fade-in">
+            <div className="relative">
+               <Loader2 size={32} className="animate-spin text-[var(--primary)]" />
+               <Sparkles size={14} className="absolute -top-1 -right-1 text-[var(--primary)] animate-pulse" />
+            </div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-center">
+              Analyzing Workspace
             </div>
           </div>
         )}
 
         {error && (
-          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-md flex items-start space-x-2 text-red-400">
+          <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-start space-x-3 text-rose-400 animate-fade-in">
             <AlertCircle size={16} className="shrink-0 mt-0.5" />
-            <div className="text-[11px] leading-relaxed">{error}</div>
+            <div className="text-[11px] font-medium leading-relaxed">{error}</div>
           </div>
         )}
 
         {plan && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="ui-label-sm opacity-50 uppercase tracking-widest text-[9px]">
-              Proposed Changes ({plan.length} files)
+          <div className="space-y-4 animate-fade-in">
+            <div className="flex items-center justify-between">
+               <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-dim)]">Proposed Strategy</span>
+               <span className="text-[10px] font-mono bg-[var(--surface-raised)] px-2 py-0.5 rounded border border-[var(--border)] text-[var(--primary)]">{plan.length} Files</span>
             </div>
             
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {plan.map((change, i) => (
-                <div key={i} className="flex items-center space-x-2 px-2 py-1.5 bg-black/20 rounded border border-[var(--outline-variant)]">
-                  <FileCode size={14} className="text-[var(--primary)] opacity-70" />
-                  <span className="text-[11px] truncate flex-1 opacity-80">{change.path.split(/[/\\]/).pop()}</span>
-                  <Check size={12} className="text-green-500 opacity-50" />
+                <div key={i} className="flex items-center space-x-3 px-3 py-2 bg-[var(--background)]/50 rounded-lg border border-[var(--border)] group hover:border-[var(--primary-glow)] transition-colors">
+                  <FileCode size={14} className="text-[var(--primary)] opacity-60" />
+                  <span className="text-[12px] font-medium truncate flex-1 text-[var(--text-main)]">{change.path.split(/[/\\]/).pop()}</span>
+                  <Check size={12} className="text-emerald-400 opacity-50" />
                 </div>
               ))}
             </div>
 
-            <button
-              onClick={handleApply}
-              className="w-full py-2 bg-green-600 hover:bg-green-500 text-white text-[12px] font-bold rounded-sm transition-colors shadow-lg"
-            >
-              Apply All Changes
-            </button>
-            <button
-              onClick={() => setPlan(null)}
-              className="w-full py-2 bg-transparent border border-[var(--outline-variant)] hover:bg-white/5 text-[11px] opacity-50 rounded-sm"
-            >
-              Discard Plan
-            </button>
+            <div className="pt-4 space-y-2">
+               <button
+                 onClick={handleApply}
+                 className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-bold rounded-xl transition-all shadow-lg shadow-emerald-900/20 active:scale-95"
+               >
+                 Execute All Changes
+               </button>
+               <button
+                 onClick={() => setPlan(null)}
+                 className="w-full py-2.5 bg-transparent border border-[var(--border)] hover:bg-[var(--surface-raised)] text-[11px] font-bold text-[var(--text-dim)] rounded-xl transition-all"
+               >
+                 Discard Plan
+               </button>
+            </div>
           </div>
         )}
 
         {!isPlanning && !plan && !error && (
-          <div className="h-full flex flex-col items-center justify-center opacity-20 text-center px-4">
-             <Sparkles size={32} className="mb-4" />
-             <div className="ui-label-sm leading-relaxed">
-               Use the Composer to perform architectural changes, refactorings, or add new features that span multiple files.
+          <div className="h-full flex flex-col items-center justify-center opacity-40 text-center px-6 space-y-6 animate-fade-in">
+             <div className="w-16 h-16 rounded-[2rem] bg-[var(--surface-raised)] flex items-center justify-center border border-[var(--border)] shadow-xl">
+                <Box size={32} className="text-[var(--primary)]" />
+             </div>
+             <div className="text-[12px] font-medium leading-relaxed">
+               Describe project-wide changes. CodeNova will plan and execute multi-file refactors autonomously.
              </div>
           </div>
         )}

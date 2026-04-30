@@ -25,9 +25,9 @@ async function createWindow() {
       contextIsolation: true,
       sandbox: false, // Required for some IPC features
     },
-    backgroundColor: '#1e1e1e', // Match app background
-    frame: true, // Temporarily set to true for debugging as suggested
-    titleBarStyle: 'default', // Temporarily set to default for debugging
+    backgroundColor: '#0d0d0d', // Match app background
+    frame: false, // Frameless window
+    titleBarStyle: 'hiddenInset', // Better for macOS, ignored on others
     show: false, // Don't show until ready-to-show
   });
 

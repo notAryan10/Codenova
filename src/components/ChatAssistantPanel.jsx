@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { chatWithContext } from "../services/ollama";
-import { Send, Trash2, ChevronRight } from "lucide-react";
+import { Send, Trash2, ChevronRight, Sparkles, Command } from "lucide-react";
 
-export default function ChatAssistantPanel({ content, context = {}, contextFileName, onClose = () => {} }) {
+export default function ChatAssistantPanel({ content, context = {}, contextFileName, onClose = () => {}, isSmartInserting }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -15,7 +15,6 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
   );
 
   const normalizeCode = (text) => {
-    // Robustly extract code from markdown blocks
     const match = text.match(/```[\s\S]*?```/);
     if (!match) return text.trim();
     return match[0].replace(/```[a-z]*\n?/, '').replace(/```$/, '').trim();
@@ -25,7 +24,6 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
     const parts = text.split(/```/);
     return parts.map((part, index) => {
       if (index % 2 === 1) {
-        // code block
         const lines = part.split('\n');
         const firstLine = lines[0].trim();
         const content = lines.slice(1).join('\n').trim();
@@ -88,45 +86,55 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
   const clearChat = () => setMessages([]);
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#252526] text-[#d4d4d4]">
-      {/* Professional IDE Header */}
+    <div className="flex flex-col h-full min-h-0 bg-[var(--surface)] text-[var(--text-main)]">
+      {/* Header */}
       <div className="shrink-0">
-        <div className="h-[35px] px-4 border-b border-[#333] flex justify-between items-center bg-[#252526]">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#969696]">AI Assistant</span>
-          <div className="flex items-center space-x-1">
+        <div className="h-[40px] px-4 border-b border-[var(--border)] flex justify-between items-center bg-[var(--surface)]">
+          <div className="flex items-center space-x-2">
+            <Sparkles size={14} className="text-[var(--primary)]" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--text-muted)]">Assistant</span>
+          </div>
+          <div className="flex items-center space-x-2.5">
             <button 
               onClick={clearChat}
-              className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
+              className="text-[var(--text-dim)] hover:text-[var(--text-main)] transition-colors p-1.5 rounded hover:bg-[var(--surface-raised)]"
               title="Clear Chat"
             >
               <Trash2 size={14} />
             </button>
             <button 
               onClick={onClose}
-              className="text-[#858585] hover:text-[#d4d4d4] transition-colors p-1"
+              className="text-[var(--text-dim)] hover:text-[var(--text-main)] transition-colors p-1.5 rounded hover:bg-[var(--surface-raised)]"
               title="Hide AI Assistant"
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={16} />
             </button>
           </div>
         </div>
 
-        <div className="px-4 py-2 bg-[#252526] border-b border-[#333] text-[10px] text-[#858585] space-y-1">
-          <div>File: {currentFileName}</div>
-          <div>Selection: {context.selection ? context.selection.substring(0, 80) : 'None'}</div>
-          <div>Open Files: {context.openFiles?.length ?? 0}</div>
+        <div className="px-4 py-2 bg-[var(--surface-secondary)] border-b border-[var(--border)] flex items-center justify-between text-[10px] text-[var(--text-dim)]">
+          <div className="truncate flex items-center space-x-1.5">
+             <div className="w-1.5 h-1.5 rounded-full bg-[var(--primary)]" />
+             <span className="truncate">{currentFileName}</span>
+          </div>
+          <div className="shrink-0 ml-2 font-mono">
+             {context.selection ? `${context.selection.length} chars` : 'No selection'}
+          </div>
         </div>
       </div>
 
       {/* Messages Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto overflow-x-clip min-h-0 max-w-full p-4 space-y-4 no-scrollbar bg-[#1e1e1e]"
+        className="flex-1 overflow-y-auto overflow-x-clip min-h-0 max-w-full p-4 space-y-6 no-scrollbar bg-[var(--background)]"
       >
         {messages.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center opacity-30 text-center px-6">
-             <div className="text-[11px] leading-relaxed">
-               Ask CodeNova about {contextFileName ? `"${contextFileName}"` : 'your code'}...
+          <div className="h-full flex flex-col items-center justify-center opacity-40 text-center px-6 animate-fade-in">
+             <div className="w-12 h-12 rounded-2xl bg-[var(--surface-raised)] flex items-center justify-center mb-4 border border-[var(--border)]">
+                <Sparkles size={24} className="text-[var(--primary)]" />
+             </div>
+             <div className="text-[12px] font-medium leading-relaxed max-w-[200px]">
+               Ask CodeNova about your workspace or a specific file.
              </div>
           </div>
         )}
@@ -134,38 +142,45 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
+            className={`flex flex-col animate-fade-in ${m.role === "user" ? "items-end" : "items-start"}`}
           >
             <div
-              className={`text-[13px] p-3 rounded-md leading-relaxed w-full min-w-0 break-words overflow-hidden ${
+              className={`text-[13px] leading-relaxed w-full min-w-0 break-words ${
                 m.role === "user"
-                  ? "bg-[#2d2d2d] border border-[#444] text-[#d4d4d4] ml-auto max-w-[85%] whitespace-pre-wrap"
-                  : "bg-transparent text-[#d4d4d4] border-l-2 border-[#007acc] pl-4"
+                  ? "bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--text-main)] p-3 rounded-2xl rounded-tr-none ml-auto max-w-[90%] shadow-sm"
+                  : "bg-transparent text-[var(--text-main)]"
               }`}
             >
               {m.role === "user" ? (
                 <div className="whitespace-pre-wrap">{m.text}</div>
               ) : (
-                <div className="space-y-4 min-w-0 overflow-hidden w-full">
+                <div className="space-y-4 min-w-0 w-full">
+                  <div className="flex items-center space-x-2 mb-1">
+                     <div className="w-5 h-5 rounded-md bg-[var(--primary)] flex items-center justify-center">
+                        <Sparkles size={12} className="text-white" />
+                     </div>
+                     <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Nova</span>
+                  </div>
                   {parseAIResponse(m.text).map((block, bi) => (
                     block.type === 'code' ? (
-                      <div key={bi} className="bg-[#1e1e1e] border border-[#333] rounded-md overflow-hidden min-w-0 my-3">
-                        <div className="flex items-center justify-between px-3 py-1.5 text-[10px] bg-[#2d2d2d] border-b border-[#333] font-mono uppercase tracking-wider text-[#969696]">
+                      <div key={bi} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0 my-4 shadow-lg group">
+                        <div className="flex items-center justify-between px-4 py-2 bg-[var(--surface-secondary)] border-b border-[var(--border)] text-[10px] font-mono uppercase tracking-wider text-[var(--text-dim)]">
                           <span>{block.language}</span>
                           <button
                             onClick={() => applyCode(block.content)}
-                            className="text-[#007acc] hover:text-[#1785d6] font-bold transition-colors"
+                            className="text-[var(--primary)] hover:text-[var(--primary-hover)] font-bold transition-colors flex items-center space-x-1"
                           >
-                            Apply to Selection
+                            <Command size={10} />
+                            <span>Apply</span>
                           </button>
                         </div>
-                        <pre className="p-3 text-[12px] font-mono overflow-x-auto bg-[#1e1e1e] text-[#d4d4d4]">
+                        <pre className="p-4 text-[12px] font-mono overflow-x-auto bg-[var(--surface)] text-[var(--text-main)] leading-normal">
                           <code>{block.content}</code>
                         </pre>
                       </div>
                     ) : (
                       block.content.trim() && (
-                        <div key={bi} className="whitespace-pre-wrap break-words overflow-wrap-anywhere opacity-90 leading-relaxed">
+                        <div key={bi} className="whitespace-pre-wrap break-words opacity-95 leading-relaxed pl-7">
                           {block.content}
                         </div>
                       )
@@ -178,48 +193,45 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
         ))}
 
         {isLoading && (
-          <div className="flex items-center space-x-2 px-2 opacity-50">
-            <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-            <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-            <div className="w-1 h-1 bg-[#007acc] rounded-full animate-bounce"></div>
+          <div className="flex items-center space-x-2 px-2 pl-9">
+            <div className="w-1.5 h-1.5 bg-[var(--primary)] rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+            <div className="w-1.5 h-1.5 bg-[var(--primary)] rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+            <div className="w-1.5 h-1.5 bg-[var(--primary)] rounded-full animate-bounce"></div>
           </div>
         )}
       </div>
 
-      {/* Fixed Footer for Apply Buttons */}
+      {/* Quick Action Footer */}
       {lastAssistant && (
-        <div className="shrink-0 px-4 py-3 bg-[#252526] border-t border-[#333] space-y-2">
-          <div className="text-[10px] uppercase tracking-[0.3em] text-[#6f6f6f]">Apply Changes</div>
+        <div className="shrink-0 px-4 py-3 bg-[var(--surface-secondary)] border-t border-[var(--border)] space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[var(--text-dim)]">Apply Changes</span>
+            <div className="h-[1px] flex-1 bg-[var(--border)] ml-3" />
+          </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => dispatchApplyAiCode('replace-selection')}
-              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#007acc] text-white hover:bg-[#1785d6] transition"
+              className="flex-1 rounded-lg px-3 py-2 text-[11px] font-bold bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition shadow-md shadow-[var(--primary-glow)] active:scale-95"
             >
               Replace Selection
             </button>
             <button
               onClick={() => dispatchApplyAiCode('insert')}
-              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#2d2d2d] text-[#d4d4d4] hover:bg-[#3a3d41] transition"
+              disabled={isSmartInserting}
+              className="flex-1 rounded-lg px-3 py-2 text-[11px] font-bold bg-[var(--surface-raised)] text-[var(--text-main)] border border-[var(--border)] hover:bg-[var(--surface-raised)] transition disabled:opacity-50 active:scale-95"
             >
-              Insert at Cursor
-            </button>
-            <button
-              onClick={() => dispatchApplyAiCode('replace-file')}
-              className="rounded px-3 py-1 text-[11px] font-semibold bg-[#333] text-[#f44336] hover:bg-[#444] transition border border-[#f44336]/30"
-              title="Dangerous: Replaces everything in the file"
-            >
-              Replace Entire File ⚠️
+              {isSmartInserting ? 'Inserting...' : 'Insert at Cursor'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Input Area (Cursor Style) */}
-      <div className="shrink-0 p-4 border-t border-[#333] bg-[#252526]">
-        <div className="relative border border-[#444] rounded bg-[#1e1e1e] focus-within:border-[#007acc] transition-colors overflow-hidden">
+      {/* Input Area */}
+      <div className="shrink-0 p-4 border-t border-[var(--border)] bg-[var(--surface)]">
+        <div className="relative border border-[var(--border)] rounded-2xl bg-[var(--background)] focus-within:border-[var(--primary)] focus-within:ring-1 focus-within:ring-[var(--primary-glow)] transition-all overflow-hidden shadow-inner">
           <textarea
-            className="w-full bg-transparent px-3 py-2 text-[13px] outline-none text-[#d4d4d4] resize-none placeholder:text-[#666] min-h-[80px]"
-            placeholder="Ask anything..."
+            className="w-full bg-transparent px-4 py-3 text-[13px] outline-none text-[var(--text-main)] resize-none placeholder:text-[var(--text-dim)] min-h-[90px]"
+            placeholder="How can I help you today?"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -230,12 +242,15 @@ export default function ChatAssistantPanel({ content, context = {}, contextFileN
             }}
           />
 
-          <div className="flex justify-between items-center px-3 py-2 bg-[#252526]/50 border-t border-[#333]">
-            <span className="text-[10px] text-[#666]">Press Enter to send</span>
+          <div className="flex justify-between items-center px-4 py-2.5 bg-[var(--surface-secondary)]/30 border-t border-[var(--border)]">
+            <div className="flex items-center space-x-2 text-[10px] text-[var(--text-dim)]">
+               <kbd className="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--surface-raised)] font-mono">Enter</kbd>
+               <span>to send</span>
+            </div>
             <button
               onClick={send}
               disabled={isLoading || !input.trim()}
-              className="p-1.5 text-[#007acc] hover:bg-[#333] rounded transition-all disabled:opacity-20"
+              className="p-1.5 bg-[var(--primary)] text-white rounded-lg hover:bg-[var(--primary-hover)] transition-all disabled:opacity-20 disabled:grayscale shadow-lg shadow-[var(--primary-glow)]"
             >
               <Send size={16} />
             </button>
